@@ -3,8 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useFormState } from 'react-dom';
-import { useEffect, useState, useTransition, useRef } from 'react';
+import { useEffect, useState, useTransition, useRef, useActionState } from 'react';
 import Image from 'next/image';
 
 import { products } from '@/lib/data';
@@ -74,7 +73,7 @@ export function OrderForm({ formType, printer }: OrderFormProps) {
   }, [watchedPhone, watchedItem, form]);
 
   const initialState: FormState = { message: '', success: false };
-  const [state, formAction] = useFormState(submitOrder, initialState);
+  const [state, formAction] = useActionState(submitOrder, initialState);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
