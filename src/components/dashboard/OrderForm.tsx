@@ -5,11 +5,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useFormState } from 'react-dom';
 import { useEffect, useState, useTransition, useRef } from 'react';
+import Image from 'next/image';
 
 import { products } from '@/lib/data';
 import { submitOrder, fetchRecommendations, type FormState } from '@/lib/actions/order';
 import { useToast } from '@/hooks/use-toast';
 import { useBluetoothPrinter } from '@/hooks/use-bluetooth-printer';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -44,6 +46,7 @@ export function OrderForm({ formType, printer }: OrderFormProps) {
   const [recommendations, setRecommendations] = useState<ProductRecommendationsOutput | null>(null);
 
   const paymentMethods = formType === 'booking' ? ['COD by PhonePe'] : ['UPI', 'Cash'];
+  const qrCodeImage = PlaceHolderImages.find(img => img.id === 'upi-qr-code');
 
   const form = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
@@ -59,6 +62,7 @@ export function OrderForm({ formType, printer }: OrderFormProps) {
 
   const watchedPhone = form.watch('customerPhone');
   const watchedItem = form.watch('itemName');
+  const watchedPaymentMethod = form.watch('paymentMethod');
 
   useEffect(() => {
     if (form.getFieldState('customerPhone').isDirty && form.getFieldState('itemName').isDirty && form.formState.isValid) {
@@ -125,7 +129,7 @@ export function OrderForm({ formType, printer }: OrderFormProps) {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="customerName"
@@ -150,7 +154,7 @@ export function OrderForm({ formType, printer }: OrderFormProps) {
               />
             </div>
 
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="itemName"
@@ -190,22 +194,36 @@ export function OrderForm({ formType, printer }: OrderFormProps) {
               render={({ field }) => (
                 <FormItem className="space-y-3">
                   <FormLabel>Payment Method</FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex gap-4"
-                    >
-                      {paymentMethods.map((method) => (
-                        <FormItem key={method} className="flex items-center space-x-2 space-y-0">
-                          <FormControl>
-                            <RadioGroupItem value={method} />
-                          </FormControl>
-                          <FormLabel className="font-normal">{method}</FormLabel>
-                        </FormItem>
-                      ))}
-                    </RadioGroup>
-                  </FormControl>
+                  <div className="flex flex-col sm:flex-row items-start gap-4">
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-row sm:flex-col gap-4"
+                      >
+                        {paymentMethods.map((method) => (
+                          <FormItem key={method} className="flex items-center space-x-2 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value={method} />
+                            </FormControl>
+                            <FormLabel className="font-normal">{method}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                     {formType === 'sale' && watchedPaymentMethod === 'UPI' && qrCodeImage && (
+                      <div className="flex-shrink-0 p-2 border rounded-md bg-white">
+                        <Image
+                          src={qrCodeImage.imageUrl}
+                          alt={qrCodeImage.description}
+                          data-ai-hint={qrCodeImage.imageHint}
+                          width={150}
+                          height={150}
+                          className="rounded-md"
+                        />
+                      </div>
+                    )}
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
