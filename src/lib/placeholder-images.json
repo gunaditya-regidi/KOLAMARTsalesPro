@@ -5,6 +5,12 @@
       "description": "A placeholder QR code for UPI payments.",
       "imageUrl": "https://images.unsplash.com/photo-1550482768-88b710a445fd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cXIlMjBjb2RlfGVufDB8fHx8MTc2Njc0NDA5Nnww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "qr code"
+    },
+    {
+      "id": "company-logo",
+      "description": "The company logo for Kolamart.",
+      "imageUrl": "https://images.unsplash.com/photo-1563694983011-6f4d90358083?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsb2dvfGVufDB8fHx8MTc2Njc1NjU5N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo"
     }
   ]
 }

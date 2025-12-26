@@ -4,23 +4,28 @@ import { logout } from '@/lib/actions/auth';
 import { Button } from '@/components/ui/button';
 import { LogOut, User } from 'lucide-react';
 import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 type HeaderProps = {
   employeeId?: string;
 };
 
 export function Header({ employeeId }: HeaderProps) {
+  const logoImage = PlaceHolderImages.find(img => img.id === 'company-logo');
+
   return (
     <header className="flex h-16 items-center justify-between border-b bg-card/50 px-4 md:px-6 sticky top-0 z-30 backdrop-blur-sm">
       <div className="flex items-center gap-3">
         <div className="relative h-10 w-24">
-            <Image 
-                src="https://picsum.photos/seed/logo/200/80" 
-                alt="Company Logo"
-                fill
-                style={{ objectFit: 'contain' }}
-                data-ai-hint="logo"
-            />
+            {logoImage && (
+              <Image 
+                  src={logoImage.imageUrl} 
+                  alt={logoImage.description}
+                  fill
+                  style={{ objectFit: 'contain' }}
+                  data-ai-hint={logoImage.imageHint}
+              />
+            )}
         </div>
         <h1 className="font-headline text-2xl font-bold text-foreground tracking-wide">
           Kolamart Sales Pro
