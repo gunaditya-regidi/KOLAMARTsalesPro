@@ -2,10 +2,6 @@ import type { Product, CustomerHistory } from "@/types";
 
 export const products: Product[] = [
     { id: 'rice-26', name: 'Rice 26kg', price: 1350 },
-    { id: 'sugar-1', name: 'Sugar 1kg', price: 55 },
-    { id: 'oil-1l', name: 'Cooking Oil 1L', price: 120 },
-    { id: 'flour-5', name: 'Wheat Flour 5kg', price: 250 },
-    { id: 'lentils-1', name: 'Lentils 1kg', price: 90 },
 ];
 
 export const customerPurchaseHistory: CustomerHistory = {
