@@ -31,28 +31,56 @@ let bookingCounter = 1;
 let saleCounter = 1;
 let lastSaleDate = '';
 
-// Mock Google Sheets API call
-async function saveToSheets(data: OrderData) {
-  console.log('SAVING TO GOOGLE SHEETS (MOCK):', data);
-  // Simulate API latency and potential failure
-  await new Promise(resolve => setTimeout(resolve, 500));
-  if (Math.random() < 0.1) { // 10% chance of failure
-    throw new Error('Failed to connect to Google Sheets API.');
-  }
+const GOOGLE_APPS_SCRIPT_URLS = {
+  booking: 'https://script.google.com/macros/s/AKfycbxSK2f3hr0oC4IGkY5Kb-uZxQo5Q7KC7vn6Cn1oHAmUnKwvQjtvJqOFeLaxiMD6Mapu2Q/exec',
+  sale: 'https://script.google.com/macros/s/AKfycbxYUFcNO_CnTYg4ZfHWZmhbb0AXjAr_BmR7ti76H_ddGAxYM_Kvxj-i8HcBvIv91q3qHg/exec',
+};
 
-  // Generate ID based on source
+// Google Sheets API call
+async function saveToSheets(data: OrderData) {
+  console.log('SAVING TO GOOGLE SHEETS:', data);
+
+  const url = GOOGLE_APPS_SCRIPT_URLS[data.source];
+
+  const today = format(new Date(), 'yyyyMMdd');
+  let newId = '';
   if (data.source === 'booking') {
-    const newId = `BO-KM-${String(bookingCounter++).padStart(5, '0')}`;
-    return newId;
+    newId = `BO-KM-${String(bookingCounter++).padStart(5, '0')}`;
   } else {
-    const today = format(new Date(), 'yyyyMMdd');
     if (today !== lastSaleDate) {
       saleCounter = 1;
       lastSaleDate = today;
     }
-    const newId = `KM-${today}-${String(saleCounter++).padStart(4, '0')}`;
-    return newId;
+    newId = `KM-${today}-${String(saleCounter++).padStart(4, '0')}`;
   }
+
+  const payload = {
+    ...data,
+    bookingId: newId,
+  };
+
+  const response = await fetch(url, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: {
+      'Content-Type': 'text/plain;charset=utf-8',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    // Try to parse error if available
+    try {
+      const errorResult = await response.json();
+      throw new Error(errorResult.error || `HTTP error! status: ${response.status}`);
+    } catch (e) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+  }
+
+  // The Apps Script will redirect, and the body might not be what we expect.
+  // We already generated the ID, so we can return it.
+  return newId;
 }
 
 
@@ -91,7 +119,7 @@ export async function submitOrder(
     // Local fallback: generate ID locally if API fails
     const fallbackId = `LOCAL-${Date.now()}`;
     return {
-      message: `API failed, saved locally. Booking ID: ${fallbackId}`,
+      message: `API failed, saved locally. Booking ID: ${fallbackId}. Reason: ${error.message}`,
       success: true, // Still a success from user perspective
       bookingId: fallbackId,
       data: validatedFields.data,
