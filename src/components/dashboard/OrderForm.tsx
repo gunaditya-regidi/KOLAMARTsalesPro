@@ -32,6 +32,7 @@ const FormSchema = z.object({
   itemName: z.string({ required_error: 'Please select an item.' }).min(1, 'Please select an item.'),
   quantity: z.coerce.number().min(1, 'Quantity must be at least 1.'),
   paymentMethod: z.enum(['COD by PhonePe', 'UPI', 'Cash']),
+  formType: z.enum(['booking', 'sale']),
 });
 
 type FormValues = z.infer<typeof FormSchema>;
@@ -52,6 +53,7 @@ export function OrderForm({ formType, printer }: OrderFormProps) {
       itemName: '',
       quantity: 1,
       paymentMethod: paymentMethods[0] as 'COD by PhonePe' | 'UPI' | 'Cash',
+      formType: formType,
     },
   });
 
@@ -113,6 +115,7 @@ export function OrderForm({ formType, printer }: OrderFormProps) {
     <Card className="shadow-lg">
       <Form {...form}>
         <form ref={formRef} action={formAction} onSubmit={form.handleSubmit(() => formRef.current?.requestSubmit())} className="space-y-6">
+          <input type="hidden" {...form.register('formType')} value={formType} />
           <CardHeader>
             <CardTitle className="font-headline text-2xl capitalize">
               {formType === 'booking' ? 'Book New Order' : 'Create Direct Sale'}
