@@ -1,6 +1,6 @@
 import { LoginForm } from '@/components/login/LoginForm';
-import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Image from 'next/image';
 
 export default function LoginPage() {
   const logoImage = PlaceHolderImages.find(img => img.id === 'company-logo');
@@ -14,9 +14,9 @@ export default function LoginPage() {
               <Image 
                   src={logoImage.imageUrl}
                   alt={logoImage.description}
-                  fill
-                  style={{ objectFit: 'contain' }}
+                  className="object-contain"
                   data-ai-hint={logoImage.imageHint}
+                  fill
               />
             )}
           </div>

@@ -211,14 +211,13 @@ export function OrderForm({ formType, printer }: OrderFormProps) {
                       </RadioGroup>
                     </FormControl>
                      {formType === 'sale' && watchedPaymentMethod === 'UPI' && qrCodeImage && (
-                      <div className="flex-shrink-0 p-2 border rounded-md bg-white">
+                      <div className="relative p-2 border rounded-md bg-white w-[150px] h-[150px]">
                         <Image
                           src={qrCodeImage.imageUrl}
                           alt={qrCodeImage.description}
                           data-ai-hint={qrCodeImage.imageHint}
-                          width={150}
-                          height={150}
                           className="rounded-md"
+                          fill
                         />
                       </div>
                     )}
@@ -231,7 +230,7 @@ export function OrderForm({ formType, printer }: OrderFormProps) {
           <CardFooter>
              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
-              {formType === 'booking' ? 'Book Order' : 'Process & Print Bill'}
+              {formType === 'booking' ? 'Book Order' : 'Process &amp; Print Bill'}
             </Button>
           </CardFooter>
         </form>
